@@ -1,0 +1,78 @@
+schema: '2.0'
+stages:
+  get_data:
+    cmd: python3 scripts/data.py
+    deps:
+    - path: scripts/data.py
+      hash: md5
+      md5: fc6b7d5c3a791275d21ecad299aac791
+      size: 1020
+    params:
+      params.yaml:
+        index_col: customer_id
+    outs:
+    - path: data/initial_data.csv
+      hash: md5
+      md5: 9935d51f402ad5c0b3b614a67131edac
+      size: 822095
+      cloud:
+        my_storage:
+          etag: 9935d51f402ad5c0b3b614a67131edac
+          version_id: 0006589E841B7F57
+  fit_model:
+    cmd: python3 scripts/fit.py
+    deps:
+    - path: data/initial_data.csv
+      hash: md5
+      md5: 9935d51f402ad5c0b3b614a67131edac
+      size: 822095
+    - path: scripts/fit.py
+      hash: md5
+      md5: 38f9d1feb4d59ef512d8b60b186c3614
+      size: 1631
+    params:
+      params.yaml:
+        auto_class_weights: Balanced
+        index_col: customer_id
+        one_hot_drop: if_binary
+        target_col: target
+    outs:
+    - path: models/fitted_model.pkl
+      hash: md5
+      md5: 1819cce8e3e69053ca540b98919c7177
+      size: 1133290
+      cloud:
+        my_storage:
+          etag: 1819cce8e3e69053ca540b98919c7177
+          version_id: 0006589E841D13BB
+  evaluate_model:
+    cmd: python3 scripts/evaluate.py
+    deps:
+    - path: data/initial_data.csv
+      hash: md5
+      md5: 9935d51f402ad5c0b3b614a67131edac
+      size: 822095
+    - path: models/fitted_model.pkl
+      hash: md5
+      md5: 1819cce8e3e69053ca540b98919c7177
+      size: 1133290
+    - path: scripts/evaluate.py
+      hash: md5
+      md5: 762e1b2265ea60394d188f5342fecd79
+      size: 914
+    params:
+      params.yaml:
+        metrics:
+        - f1
+        - roc_auc
+        n_jobs: -1
+        n_splits: 5
+    outs:
+    - path: cv_results/cv_res.json
+      hash: md5
+      md5: a97981abd5feb1cd17e2cc2159dc6158
+      size: 78
+      cloud:
+        my_storage:
+          etag: a97981abd5feb1cd17e2cc2159dc6158
+          version_id: 0006589E841C2E34
